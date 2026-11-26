@@ -1,0 +1,488 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="script.js" defer></script>
+
+    <title>THE BOND | Editorial Desk</title>
+  </head>
+
+  <body class="min-h-dvh bg-[#F5F3EE] text-[#202B38] antialiased">
+    <!-- Main page -->
+    <div class="min-h-dvh">
+      <!-- Header -->
+      <header class="border-b border-[#E7E2D8] bg-[#FBFAF7]">
+        <div
+          class="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-6 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-10"
+        >
+          <div>
+            <a href="index.html" class="inline-block">
+              <h1
+                class="font-serif text-4xl font-bold tracking-tight text-[#172536] sm:text-5xl"
+              >
+                THE BOND<span class="text-[#B58B45]">.</span>
+              </h1>
+            </a>
+
+            <p
+              class="mt-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#8A806F] sm:text-xs"
+            >
+              Independent Digital Journal
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-1 border-l-2 border-[#B58B45] pl-4">
+            <p class="text-sm font-semibold text-[#283747]">
+              The Editorial Desk
+            </p>
+            <p class="text-xs text-[#89877F]">
+              Your newsroom. Your stories. Your publishing desk.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main content -->
+      <main class="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-10 lg:px-10">
+        <!-- Page introduction -->
+        <section
+          class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
+        >
+          <div class="max-w-2xl">
+            <p
+              class="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-[#A27B3C]"
+            >
+              Newsroom / Content Management
+            </p>
+
+            <h2
+              class="font-serif text-3xl font-bold tracking-tight text-[#172536] sm:text-4xl lg:text-5xl"
+            >
+              Stories that matter.
+            </h2>
+
+            <p
+              class="mt-3 max-w-xl text-sm leading-7 text-[#77766F] sm:text-base"
+            >
+              Manage your publications, organise your stories, and keep your
+              newsroom moving.
+            </p>
+          </div>
+
+          <button
+            class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#172536] px-5 py-3 text-sm font-semibold text-white shadow-sm transition duration-200 hover:bg-[#263C52] focus:outline-none focus:ring-2 focus:ring-[#B58B45] focus:ring-offset-2 sm:w-auto cursor-pointer"
+            type="button"
+            id="createArticleBtn"
+          >
+            <span class="text-lg leading-none">+</span>
+            Create Article
+          </button>
+        </section>
+
+        <!-- Editorial workspace -->
+        <section
+          class="overflow-hidden rounded-2xl border border-[#E8E3D9] bg-white shadow-[0_8px_35px_rgba(30,41,59,0.04)]"
+        >
+          <!-- Workspace heading -->
+          <div class="border-b border-[#EEEAE2] px-5 py-5 sm:px-7 sm:py-6">
+            <div
+              class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div>
+                <p
+                  class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A27B3C]"
+                >
+                  Publication workspace
+                </p>
+
+                <h3 class="mt-1 font-serif text-2xl font-bold text-[#172536]">
+                  Articles
+                </h3>
+
+                <p class="mt-1 text-sm text-[#89877F]">
+                  Review and manage your newsroom publications.
+                </p>
+              </div>
+
+              <span
+                class="w-fit rounded-full border border-[#E8E1D4] bg-[#F8F6F0] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8B713F]"
+              >
+                Editorial management
+              </span>
+            </div>
+          </div>
+
+          <!-- Article form -->
+          <div
+            id="articleFormContainer"
+            hidden
+            class="border-b border-[#EEEAE2] bg-[#FBFAF7] p-5 sm:p-7 lg:p-8"
+          >
+            <div class="mb-7">
+              <p
+                class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A27B3C]"
+              >
+                Editorial workspace
+              </p>
+
+              <h3 class="mt-2 font-serif text-2xl font-bold text-[#172536]">
+                Article details
+              </h3>
+
+              <p class="mt-1 text-sm text-[#89877F]">
+                Complete the information below to prepare your publication.
+              </p>
+            </div>
+
+            <form id="articleForm" class="space-y-6">
+              <div>
+                <label
+                  for="title"
+                  class="mb-2 block text-sm font-semibold text-[#344252]"
+                >
+                  Article title
+                </label>
+
+                <input
+                  type="text"
+                  id="title"
+                  name="title"
+                  required
+                  placeholder="Enter your article headline"
+                  class="w-full rounded-lg border border-[#DEDCD5] bg-white px-4 py-3 text-sm text-[#202B38] outline-none transition placeholder:text-[#AAA69C] focus:border-[#B58B45] focus:ring-2 focus:ring-[#B58B45]/15"
+                />
+              </div>
+
+              <div>
+                <label
+                  for="summary"
+                  class="mb-2 block text-sm font-semibold text-[#344252]"
+                >
+                  Article summary
+                </label>
+
+                <textarea
+                  id="summary"
+                  name="summary"
+                  rows="3"
+                  placeholder="Write a short introduction to your story"
+                  class="w-full resize-y rounded-lg border border-[#DEDCD5] bg-white px-4 py-3 text-sm text-[#202B38] outline-none transition placeholder:text-[#AAA69C] focus:border-[#B58B45] focus:ring-2 focus:ring-[#B58B45]/15"
+                ></textarea>
+              </div>
+
+              <div>
+                <label
+                  for="content"
+                  class="mb-2 block text-sm font-semibold text-[#344252]"
+                >
+                  Article content
+                </label>
+
+                <textarea
+                  id="content"
+                  name="content"
+                  rows="10"
+                  required
+                  placeholder="Write your full article here..."
+                  class="w-full resize-y rounded-lg border border-[#DEDCD5] bg-white px-4 py-3 text-sm leading-7 text-[#202B38] outline-none transition placeholder:text-[#AAA69C] focus:border-[#B58B45] focus:ring-2 focus:ring-[#B58B45]/15"
+                ></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    for="author"
+                    class="mb-2 block text-sm font-semibold text-[#344252]"
+                  >
+                    Author
+                  </label>
+
+                  <input
+                    type="text"
+                    id="author"
+                    name="author"
+                    required
+                    placeholder="Author's name"
+                    class="w-full rounded-lg border border-[#DEDCD5] bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#AAA69C] focus:border-[#B58B45] focus:ring-2 focus:ring-[#B58B45]/15"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    for="category"
+                    class="mb-2 block text-sm font-semibold text-[#344252]"
+                  >
+                    Category
+                  </label>
+
+                  <select
+                    id="category"
+                    name="category"
+                    required
+                    class="w-full rounded-lg border border-[#DEDCD5] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#B58B45] focus:ring-2 focus:ring-[#B58B45]/15"
+                  >
+                    <option value="">Select a category</option>
+                    <option value="finance">Finance</option>
+                    <option value="technology">Technology</option>
+                    <option value="entertainment">Entertainment</option>
+                    <option value="business">Business</option>
+                    <option value="education">Education</option>
+                    <option value="health">Health</option>
+                    <option value="politics">Politics</option>
+                    <option value="sports">Sports</option>
+                    <option value="environment">Environment</option>
+                  </select>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label
+                    for="status"
+                    class="mb-2 block text-sm font-semibold text-[#344252]"
+                  >
+                    Publication status
+                  </label>
+
+                  <select
+                    id="status"
+                    name="status"
+                    required
+                    class="w-full rounded-lg border border-[#DEDCD5] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#B58B45] focus:ring-2 focus:ring-[#B58B45]/15"
+                  >
+                    <option value="">Select Status</option>
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Attachments -->
+              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    for="cover_image"
+                    class="mb-2 block text-sm font-semibold text-[#344252]"
+                  >
+                    Cover image
+                  </label>
+
+                  <input
+                    type="file"
+                    id="cover_image"
+                    name="cover_image"
+                    accept="image/jpeg,image/png"
+                    class="block w-full cursor-pointer rounded-lg border border-[#DEDCD5] bg-white text-xs text-[#77766F] file:mr-3 file:border-0 file:bg-[#F3EFE6] file:px-4 file:py-3 file:text-xs file:font-semibold file:text-[#806333] hover:file:bg-[#EBE4D6] sm:text-sm"
+                  />
+
+                  <p class="mt-2 text-xs text-[#99948A]">
+                    Accepted formats: JPG and PNG.
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    for="document"
+                    class="mb-2 block text-sm font-semibold text-[#344252]"
+                  >
+                    Article document
+                  </label>
+
+                  <input
+                    type="file"
+                    id="document"
+                    name="document"
+                    accept=".pdf,.doc,.docx"
+                    class="block w-full cursor-pointer rounded-lg border border-[#DEDCD5] bg-white text-xs text-[#77766F] file:mr-3 file:border-0 file:bg-[#F3EFE6] file:px-4 file:py-3 file:text-xs file:font-semibold file:text-[#806333] hover:file:bg-[#EBE4D6] sm:text-sm"
+                  />
+
+                  <p class="mt-2 text-xs text-[#99948A]">
+                    Accepted formats: PDF, DOC and DOCX.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Form actions -->
+              <div
+                class="flex flex-col-reverse gap-3 border-t border-[#EAE5DC] pt-6 sm:flex-row sm:justify-end"
+              >
+                <button
+                  type="button"
+                  id="cancelArticleBtn"
+                  class="rounded-lg border border-[#DEDCD5] bg-white px-6 py-3 text-sm font-semibold text-[#596574] transition hover:bg-[#F5F3EE] focus:outline-none focus:ring-2 focus:ring-[#B58B45]"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  class="rounded-lg bg-[#172536] px-7 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#263C52] focus:outline-none focus:ring-2 focus:ring-[#B58B45] focus:ring-offset-2 cursor-pointer"
+                >
+                  Save Article
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Search and filters -->
+          <div
+            class="border-b border-[#EEEAE2] bg-[#FBFAF7] px-5 py-5 sm:px-7 sm:py-6"
+          >
+            <div class="mb-4">
+              <p class="text-sm font-semibold text-[#344252]">
+                Find a publication
+              </p>
+
+              <p class="mt-1 text-xs text-[#89877F]">
+                Search and organise articles by keyword, category, or status.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <!-- Search -->
+              <div>
+                <label
+                  for="searchInput"
+                  class="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#77766F]"
+                >
+                  Search
+                </label>
+
+                <div class="relative">
+                  <span
+                    class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#9A958B]"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="17"
+                      height="17"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                  </span>
+
+                  <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search articles..."
+                    class="w-full rounded-lg border border-[#DEDCD5] bg-white py-3 pl-10 pr-4 text-sm outline-none transition placeholder:text-[#AAA69C] focus:border-[#B58B45] focus:ring-2 focus:ring-[#B58B45]/15"
+                  />
+                </div>
+              </div>
+
+              <!-- Category filter -->
+              <div>
+                <label
+                  for="categoryFilter"
+                  class="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#77766F]"
+                >
+                  Category
+                </label>
+
+                <select
+                  id="categoryFilter"
+                  class="w-full rounded-lg border border-[#DEDCD5] bg-white px-4 py-3 text-sm text-[#344252] outline-none transition focus:border-[#B58B45] focus:ring-2 focus:ring-[#B58B45]/15"
+                >
+                  <option value="">All Categories</option>
+                  <option value="finance">Finance</option>
+                  <option value="technology">Technology</option>
+                  <option value="entertainment">Entertainment</option>
+                  <option value="business">Business</option>
+                  <option value="education">Education</option>
+                  <option value="health">Health</option>
+                  <option value="politics">Politics</option>
+                  <option value="sports">Sports</option>
+                  <option value="environment">Environment</option>
+                </select>
+              </div>
+
+              <!-- Status filter -->
+              <div>
+                <label
+                  for="statusFilter"
+                  class="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#77766F]"
+                >
+                  Publication status
+                </label>
+
+                <select
+                  id="statusFilter"
+                  class="w-full rounded-lg border border-[#DEDCD5] bg-white px-4 py-3 text-sm text-[#344252] outline-none transition focus:border-[#B58B45] focus:ring-2 focus:ring-[#B58B45]/15"
+                >
+                  <option value="">All Statuses</option>
+                  <option value="draft">Draft</option>
+                  <option value="published">Published</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Articles section -->
+          <div class="px-4 py-5 sm:px-7 sm:py-7">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-serif text-xl font-bold text-[#172536]">
+                  Recent publications
+                </h3>
+
+                <p class="mt-1 text-xs text-[#89877F]">
+                  Your latest newsroom entries.
+                </p>
+              </div>
+
+              <span
+                class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A27B3C]"
+              >
+                The Bond Journal
+              </span>
+            </div>
+
+            <!-- Article cards -->
+            <div
+              id="articlesContainer"
+              class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+            ></div>
+
+            <!-- Pagination -->
+            <div
+              id="paginationContainer"
+              class="mt-8 flex flex-col gap-4 border-t border-[#EEEAE2] pt-6 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <p
+                id="paginationInfo"
+                class="text-xs leading-5 text-[#89877F]"
+              ></p>
+
+              <div
+                id="paginationButtons"
+                class="flex flex-wrap items-center gap-2"
+              ></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer
+          class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#E5E0D6] py-6 text-center sm:flex-row sm:text-left"
+        >
+          <p class="font-serif text-lg font-bold tracking-tight text-[#172536]">
+            THE BOND<span class="text-[#B58B45]">.</span>
+          </p>
+
+          <p class="text-xs text-[#99948A]">
+            An independent digital journal. Stories that matter.
+          </p>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

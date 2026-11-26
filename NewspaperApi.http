@@ -1,0 +1,6 @@
+@NewspaperApi_HostAddress = http://localhost:5063
+
+GET {{NewspaperApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

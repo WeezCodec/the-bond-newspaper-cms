@@ -1,0 +1,191 @@
+using Microsoft.EntityFrameworkCore;
+using NewspaperApi.Data;
+using NewspaperApi.DTOs;
+using NewspaperApi.Models;
+using NewspaperApi.Service;
+
+namespace NewspaperApi.Services;
+
+public class ArticleService : IArticleService
+{
+    public readonly AppDbContext _context;
+    private readonly IFileStorageService _fileStorage;
+
+    public ArticleService(AppDbContext context, IFileStorageService fileStorage)
+    {
+        _context = context;
+        _fileStorage = fileStorage;
+    }
+
+    // public async Task<List<Article>> GetAllAsync()
+    // {
+    //     return await _context.Articles.ToListAsync();
+    // }
+
+    public async Task<ArticlePaginationDto> GetAllAsync(int pageNumber, int pageSize, string? search, string? category, string? status)
+    {
+        var query = _context.Articles.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(a =>
+            a.Title.Contains(search) ||
+            a.Author.Contains(search) ||
+            (a.Summary != null && a.Summary.Contains(search)) ||
+            a.Content.Contains(search));
+        }
+
+        if (!string.IsNullOrWhiteSpace(category))
+        {
+            query = query.Where(a => a.Category.ToLower() == category.ToLower());
+        }
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            query = query.Where(a => a.Status.ToLower() == status.ToLower());
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var articles = await query
+        .OrderByDescending(a => a.CreatedAt)
+        .Skip((pageNumber - 1) * pageSize)
+        .Take(pageSize)
+        .ToListAsync();
+
+        return new ArticlePaginationDto
+        {
+            TotalCount = totalCount,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalPages = (int)Math.Ceiling((double)totalCount / pageSize),
+            Articles = articles
+        };
+    }
+
+    public async Task<Article?> GetByIdAsync(int id)
+    {
+        return await _context.Articles.FirstOrDefaultAsync(a => a.Id == id);
+    }
+
+    public async Task<Article> CreateAsync(CreateArticleDto request)
+    {
+        var article = new Article
+        {
+            Title = request.Title,
+            Content = request.Content,
+            Summary = request.Summary,
+            Author = request.Author,
+            Category = request.Category,
+            Status = request.Status,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _context.Articles.Add(article);
+
+        await _context.SaveChangesAsync();
+
+        return article;
+    }
+
+    public async Task<Article?> UpdateAsync(int id, UpdateArticleDto request)
+    {
+        var article = await _context.Articles.FirstOrDefaultAsync(a => a.Id == id);
+
+        if (article == null)
+        {
+            return null;
+        }
+        article.Title = request.Title;
+        article.Content = request.Content;
+        article.Summary = request.Summary;
+        article.Author = request.Author;
+        article.Category = request.Category;
+        article.Status = request.Status;
+        article.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        return article;
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var article = await _context.Articles.FirstOrDefaultAsync(a => a.Id == id);
+
+        if (article == null)
+        {
+            return false;
+        }
+
+        _context.Articles.Remove(article);
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
+    public async Task<Article?> UploadCoverImageAsync(int id, IFormFile image)
+    {
+        var article = await _context.Articles.FirstOrDefaultAsync(a => a.Id == id);
+
+        if (article == null)
+            return null;
+
+        var imagePath = await _fileStorage.SaveImageAsync(image);
+
+        article.CoverImagePath = imagePath;
+        article.CoverImageContentType = image.ContentType;
+        article.CoverImageSizeBytes = image.Length;
+
+        await _context.SaveChangesAsync();
+
+        return article;
+    }
+
+
+    public async Task<Article?> GetArticleForCoverImageAsync(int id)
+    {
+        var retrieveId = await _context.Articles.FindAsync(id);
+
+        if (retrieveId == null)
+        {
+            return null;
+        }
+
+        return retrieveId;
+    }
+
+    public async Task<Article?> UploadDocumentAsync(int id, IFormFile document)
+    {
+        var article = await _context.Articles.FindAsync(id);
+
+        if (article == null)
+        {
+            return null;
+        }
+
+        var documentPath = await _fileStorage.SaveDocumentAsync(document);
+
+        article.DocumentContentType = document.ContentType;
+        article.DocumentFileName = Path.GetFileName(document.FileName);
+        article.DocumentPath = documentPath;
+        article.DocumentSizeBytes = document.Length;
+
+        await _context.SaveChangesAsync();
+
+        return article;
+    }
+
+    public async Task<Article?> GetArticleDocumentAsync(int id)
+    {
+        var getId = await _context.Articles.FindAsync(id);
+
+        if (getId == null)
+        {
+            return null;
+        }
+
+        return getId;
+    }
+}

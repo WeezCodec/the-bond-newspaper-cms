@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="reader.js" defer></script>
+
+    <title>THE BOND. — Article</title>
+  </head>
+
+  <body class="bg-[#F5F3EE] text-[#172536] antialiased">
+    <!-- FULL-SCREEN ARTICLE READER -->
+    <section
+      id="articleReader"
+      class="fixed inset-0 z-50 h-screen w-full overflow-y-auto bg-[#F5F3EE]"
+    >
+      <!-- READER HEADER -->
+      <header
+        class="sticky top-0 z-20 border-b border-[#E8E3D9] bg-[#F5F3EE]/95 backdrop-blur-md"
+      >
+        <div
+          class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-10"
+        >
+          <!-- BRAND -->
+          <a href="index.html" class="group block">
+            <h2
+              class="font-serif text-2xl font-bold tracking-tight text-[#172536] transition group-hover:text-[#B58B45]"
+            >
+              THE BOND<span class="text-[#B58B45]">.</span>
+            </h2>
+            <p
+              class="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#827D73]"
+            >
+              Independent Digital Journal
+            </p>
+          </a>
+
+          <!-- BACK BUTTON -->
+          <button
+            id="closeArticleReader"
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#DCD6CA] px-4 py-2.5 text-sm font-semibold text-[#172536] transition hover:border-[#172536] hover:bg-[#172536] hover:text-white"
+          >
+            <span aria-hidden="true">&larr;</span>
+            Back to articles
+          </button>
+        </div>
+      </header>
+
+      <!-- READER MAIN CONTENT -->
+      <main class="mx-auto max-w-7xl px-5 pb-16 pt-12 md:px-10 md:pt-16">
+        <!-- ARTICLE HEADING -->
+        <div class="mx-auto max-w-4xl text-center">
+          <!-- EDITORIAL LABEL -->
+          <div class="mb-7 flex items-center justify-center gap-3">
+            <span class="h-px w-8 bg-[#B58B45]"></span>
+
+            <p
+              id="readerCategory"
+              class="text-[11px] font-bold uppercase tracking-[0.3em] text-[#A47B38]"
+            >
+              Category
+            </p>
+
+            <span class="h-px w-8 bg-[#B58B45]"></span>
+          </div>
+
+          <!-- TITLE -->
+          <h1
+            id="readerTitle"
+            class="font-serif text-4xl font-bold leading-[1.12] tracking-tight text-[#172536] sm:text-5xl md:text-6xl lg:text-7xl"
+          >
+            Article title
+          </h1>
+
+          <!-- SUMMARY -->
+          <p
+            id="readerSummary"
+            class="mx-auto mt-7 max-w-3xl text-base leading-8 text-[#716E67] sm:text-lg md:text-xl"
+          >
+            Article summary
+          </p>
+
+          <!-- ARTICLE INFORMATION -->
+          <div
+            class="mt-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 border-y border-[#E2DDD3] py-5 text-xs text-[#827D73] sm:text-sm"
+          >
+            <span>
+              By
+              <strong id="readerAuthor" class="font-semibold text-[#172536]">
+                Author
+              </strong>
+            </span>
+
+            <span class="hidden text-[#C5BFB3] sm:inline">•</span>
+
+            <span id="readerDate">Publication date</span>
+
+            <span class="hidden text-[#C5BFB3] sm:inline">•</span>
+
+            <span
+              id="readerStatus"
+              class="rounded-full border border-[#E2DDD3] bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-[#716E67]"
+            >
+              Status
+            </span>
+          </div>
+        </div>
+
+        <!-- COVER IMAGE -->
+        <figure
+          id="readerImageContainer"
+          class="mx-auto mt-10 hidden max-w-6xl md:mt-14"
+        >
+          <div
+            class="overflow-hidden rounded-2xl border border-[#E8E3D9] bg-[#ECE8DF] shadow-sm"
+          >
+            <img
+              id="readerImage"
+              src=""
+              alt="Article cover image"
+              class="max-h-[680px] w-full object-cover"
+            />
+          </div>
+
+          <figcaption
+            class="mt-4 text-center text-[10px] font-medium uppercase tracking-[0.2em] text-[#918B80]"
+          >
+            Article cover image
+          </figcaption>
+        </figure>
+
+        <!-- FULL ARTICLE CONTENT -->
+        <article class="mx-auto mt-12 max-w-3xl md:mt-16">
+          <div
+            id="readerContent"
+            class="whitespace-pre-wrap break-words font-serif text-lg leading-[1.9] text-[#343B40] md:text-xl md:leading-[2]"
+          >
+            Article content will appear here.
+          </div>
+        </article>
+
+        <!-- ATTACHED DOCUMENT -->
+        <section
+          id="readerDocumentContainer"
+          class="mx-auto mt-16 hidden max-w-3xl border-t border-[#DED8CD] pt-10"
+        >
+          <div class="mb-6">
+            <p
+              class="mb-2 text-[10px] font-bold uppercase tracking-[0.25em] text-[#A47B38]"
+            >
+              Supporting material
+            </p>
+
+            <h3
+              class="font-serif text-2xl font-bold text-[#172536] sm:text-3xl"
+            >
+              Attached document
+            </h3>
+
+            <p class="mt-2 text-sm leading-6 text-[#827D73]">
+              Additional material attached to this article.
+            </p>
+          </div>
+
+          <div
+            class="flex flex-col gap-5 rounded-2xl border border-[#E8E3D9] bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6"
+          >
+            <!-- DOCUMENT INFORMATION -->
+            <div class="flex min-w-0 items-center gap-4">
+              <div
+                class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#F5F3EE] text-[#A47B38]"
+              >
+                <span class="text-2xl" aria-hidden="true">&#128196;</span>
+              </div>
+
+              <div class="min-w-0">
+                <p
+                  id="readerDocumentName"
+                  class="truncate font-semibold text-[#172536]"
+                >
+                  Document filename
+                </p>
+
+                <p
+                  id="readerDocumentType"
+                  class="mt-1 text-xs font-medium uppercase tracking-wider text-[#918B80]"
+                >
+                  Document format
+                </p>
+              </div>
+            </div>
+
+            <!-- DOCUMENT DOWNLOAD -->
+            <a
+              id="readerDocumentDownload"
+              href="#"
+              download
+              class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#172536] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#263D55]"
+            >
+              Download document
+              <span aria-hidden="true">&darr;</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- READER FOOTER -->
+        <footer class="mx-auto mt-20 max-w-6xl border-t border-[#DED8CD] pt-9">
+          <div
+            class="flex flex-col items-center justify-between gap-6 sm:flex-row"
+          >
+            <div class="text-center sm:text-left">
+              <p
+                class="font-serif text-2xl font-bold tracking-tight text-[#172536]"
+              >
+                THE BOND<span class="text-[#B58B45]">.</span>
+              </p>
+
+              <p class="mt-2 text-xs tracking-wide text-[#827D73]">
+                Independent journalism. Informed perspectives.
+              </p>
+            </div>
+
+            <button
+              id="backToArticles"
+              type="button"
+              class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#172536] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#263D55]"
+            >
+              <span aria-hidden="true">&larr;</span>
+              Back to all articles
+            </button>
+          </div>
+
+          <div
+            class="mt-9 border-t border-[#E8E3D9] py-5 text-center text-[10px] uppercase tracking-[0.2em] text-[#A09A8F]"
+          >
+            THE BOND. &copy; 2026. All rights reserved.
+          </div>
+        </footer>
+      </main>
+    </section>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+# .NET build files
+bin/
+obj/
+.vs/
+
+# Next.js generated files
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Local configuration and secrets
+appsettings.json
+appsettings.Development.json
+.env
+.env.*
+!.env.example
+
+# Uploaded files
+App_Data/uploads/
+
+# IDE and operating system
+.idea/
+.DS_Store
+Thumbs.db
