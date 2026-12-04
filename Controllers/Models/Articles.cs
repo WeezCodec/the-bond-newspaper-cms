@@ -1,4 +1,6 @@
 
+using NewspaperApi.Identity;
+
 namespace NewspaperApi.Models;
 
 public class Article
@@ -12,6 +14,10 @@ public class Article
     public required string Status { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
+
+    // Article ownership
+    public string? UserId {get; set;}
+    public ApplicationUser? User {get; set;}
 
     // Cover image metadata
     public string? CoverImagePath { get; set; }
