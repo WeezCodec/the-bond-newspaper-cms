@@ -8,5 +8,5 @@ public class CreateArticleDto
     public required string Author { get; set; }
     public required string Category { get; set; }
 
-    public required string Status { get; set; }
+    // public required string Status = "Draft";
 }

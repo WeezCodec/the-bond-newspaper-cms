@@ -22,9 +22,17 @@ public class ArticleService : IArticleService
     //     return await _context.Articles.ToListAsync();
     // }
 
-    public async Task<ArticlePaginationDto> GetAllAsync(int pageNumber, int pageSize, string? search, string? category, string? status)
+    public async Task<ArticlePaginationDto> GetAllAsync(int pageNumber, int pageSize, string? search, string? category, string? status, string? userId, bool isAdmin)
     {
+        pageNumber = Math.Max(pageNumber, 1);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
         var query = _context.Articles.AsQueryable();
+
+        if (userId == null)
+            query = query.Where(a => a.Status == "Published");
+        else if (!isAdmin)
+            query = query.Where(a => a.UserId == userId);
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -45,7 +53,10 @@ public class ArticleService : IArticleService
             query = query.Where(a => a.Status.ToLower() == status.ToLower());
         }
 
+
         var totalCount = await query.CountAsync();
+
+
 
         var articles = await query
         .OrderByDescending(a => a.CreatedAt)
@@ -68,7 +79,7 @@ public class ArticleService : IArticleService
         return await _context.Articles.FirstOrDefaultAsync(a => a.Id == id);
     }
 
-    public async Task<Article> CreateAsync(CreateArticleDto request)
+    public async Task<Article> CreateAsync(CreateArticleDto request, string userId)
     {
         var article = new Article
         {
@@ -77,7 +88,8 @@ public class ArticleService : IArticleService
             Summary = request.Summary,
             Author = request.Author,
             Category = request.Category,
-            Status = request.Status,
+            Status = "Draft",
+            UserId = userId,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -101,7 +113,7 @@ public class ArticleService : IArticleService
         article.Summary = request.Summary;
         article.Author = request.Author;
         article.Category = request.Category;
-        article.Status = request.Status;
+        // article.Status = request.Status;
         article.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
@@ -187,5 +199,20 @@ public class ArticleService : IArticleService
         }
 
         return getId;
+    }
+
+    public async Task<Article?> UpdateStatusAsync(int id, string status)
+    {
+        var article = await _context.Articles.FindAsync(id);
+
+        if(article == null)
+           return null;
+
+        article.Status = status;
+        article.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        return article;   
     }
 }

@@ -12,10 +12,12 @@ public interface IArticleService
       int pageSize,
       string? search,
       string? category,
-      string? status
+      string? status,
+      string? userId,
+      bool isAdmin
   );
     Task<Article?> GetByIdAsync(int id);
-    Task<Article> CreateAsync(CreateArticleDto request);
+    Task<Article> CreateAsync(CreateArticleDto request, string userId);
     Task<Article?> UpdateAsync(int id, UpdateArticleDto request);
     Task<bool> DeleteAsync(int id);
     Task<Article?> UploadCoverImageAsync(int id, IFormFile image);
@@ -24,4 +26,6 @@ public interface IArticleService
 
     Task<Article?> UploadDocumentAsync(int id, IFormFile document);
     Task<Article?> GetArticleDocumentAsync(int id);
+
+    Task<Article?> UpdateStatusAsync(int id , string status);
 }

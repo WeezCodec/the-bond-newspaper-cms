@@ -2,7 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using NewspaperApi.DTOs;
 using NewspaperApi.Service;
 using NewspaperApi.Services;
-
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace NewspaperApi.Controllers;
 
@@ -28,26 +29,50 @@ public class ArticlesController : ControllerBase
     // GetAll(read) operation end-point 
     [HttpGet]
 
+    // public async Task<IActionResult> GetArticles(
+    //     [FromQuery] int pageNumber = 1,
+    //     [FromQuery] int pageSize = 6,
+    //     [FromQuery] string? search = null,
+    //     [FromQuery] string? category = null,
+    //     [FromQuery] string? status = null
+    // )
+    // {
+    //     if (pageNumber < 1)
+    //     {
+    //         return BadRequest("Page number must be greater than 0.");
+    //     }
+
+    //     if (pageSize < 1 || pageSize > 100)
+    //     {
+    //         return BadRequest("Page size must be between 1 and 100.");
+    //     }
+
+    //     var articles = await _articleService.GetAllAsync(pageNumber, pageSize, search, category, status);
+    //     return Ok(articles);
+    // }
+
     public async Task<IActionResult> GetArticles(
-        [FromQuery] int pageNumber = 1,
-        [FromQuery] int pageSize = 6,
-        [FromQuery] string? search = null,
-        [FromQuery] string? category = null,
-        [FromQuery] string? status = null
+        int pageNumber = 1,
+        int pageSize = 6,
+        string? search = null,
+        string? category = null,
+        string? status = null
     )
     {
-        if (pageNumber < 1)
-        {
-            return BadRequest("Page number must be greater than 0.");
-        }
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isAdmin = User.IsInRole("Admin");
 
-        if (pageSize < 1 || pageSize > 100)
-        {
-            return BadRequest("Page size must be between 1 and 100.");
-        }
+        var result = await _articleService.GetAllAsync(
+            pageNumber,
+            pageSize,
+            search,
+            category,
+            status,
+            userId,
+            isAdmin
+        );
 
-        var articles = await _articleService.GetAllAsync(pageNumber, pageSize, search, category, status);
-        return Ok(articles);
+        return Ok(result);
     }
 
     // GetbyId(read) operation end-point    
@@ -62,14 +87,37 @@ public class ArticlesController : ControllerBase
             return NotFound();
         }
 
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isAdmin = User.IsInRole("Admin");
+
+        if (article.Status != "Published")
+        {
+            if (userId == null)
+                return NotFound();
+
+            if (!isAdmin && article.UserId != userId)
+                return NotFound();
+        }
+
         return Ok(article);
     }
+
+
+
 
     // Post(create) Article operation end-point.
     [HttpPost]
     public async Task<IActionResult> CreateArticle([FromBody] CreateArticleDto request)
     {
-        var article = await _articleService.CreateAsync(request);
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (userId == null)
+            return Unauthorized();
+
+
+
+        var article = await _articleService.CreateAsync(request, userId);
 
         return CreatedAtAction(
          nameof(GetArticleById),
@@ -80,17 +128,33 @@ public class ArticlesController : ControllerBase
 
     // Put(update) operation end-point
     [HttpPut("{id}")]
+    [Authorize]
 
     public async Task<IActionResult> UpdateArticle(int id, [FromBody] UpdateArticleDto request)
     {
-        var article = await _articleService.UpdateAsync(id, request);
+        var article = await _articleService.GetByIdAsync(id);
 
         if (article == null)
+            return NotFound();
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isAdmin = User.IsInRole("Admin");
+
+        if (userId == null)
+            return Unauthorized();
+
+        if (!isAdmin && article.UserId != userId)
+            return NotFound();
+
+
+        var updateArticle = await _articleService.UpdateAsync(id, request);
+
+        if (updateArticle == null)
         {
             return NotFound();
         }
 
-        return Ok(article);
+        return Ok(updateArticle);
     }
 
     // Delete(delete) operation end-point
@@ -192,5 +256,32 @@ public class ArticlesController : ControllerBase
             var document = await _fileStorage.GetDocumentAsync(article.DocumentPath);
             return File(document, article.DocumentContentType, article.DocumentFileName);
         }
+    }
+
+
+    [HttpPut("{id}/publish")]
+    [Authorize(Roles = "Admin")]
+
+    public async Task<IActionResult> PublishArticle(int id)
+    {
+        var article = await _articleService.UpdateStatusAsync(id, "Pusblished");
+
+        if (article == null)
+            return NotFound();
+
+        return Ok(article);
+    }
+
+
+    [HttpPut("{id}/reject")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> RejectArticle(int id)
+    {
+        var article = await _articleService.UpdateStatusAsync(id, "Rejected");
+
+        if (article == null)
+            return NotFound();
+
+        return Ok(article);
     }
 }

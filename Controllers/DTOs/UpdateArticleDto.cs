@@ -7,5 +7,5 @@ public class UpdateArticleDto
     public string? Summary { set; get; }
     public required string Author { set; get; }
     public required string Category { set; get; }
-    public required string Status { set; get; }
+    // public required string Status { set; get; }
 }
