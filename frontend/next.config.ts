@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  
   turbopack: {
     rules: {
       "*.css": {
@@ -12,6 +13,17 @@ const nextConfig: NextConfig = {
       },
     },
   },
+
+  async rewrites() {
+    return [
+      {
+        source: "/backend-api/:path*",
+        destination: `${process.env.BACKEND_API_URL}/:path*`,
+      },
+    ];
+  }
 };
 
 export default nextConfig;
+
+

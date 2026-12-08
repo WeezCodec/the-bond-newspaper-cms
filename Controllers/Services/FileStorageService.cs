@@ -13,6 +13,50 @@ public class FileStorageService : IFileStorageService
         _environment = environment;
     }
 
+    private string ResolveUploadPath(string relativePath, string expectedFolder)
+    {
+        if (string.IsNullOrWhiteSpace(relativePath))
+            throw new ArgumentException("File path is required.");
+
+        var normalizedPath = relativePath
+            .Replace('/', Path.DirectorySeparatorChar)
+            .Replace('\\', Path.DirectorySeparatorChar);
+
+        if (Path.IsPathRooted(normalizedPath))
+            throw new UnauthorizedAccessException("Invalid file path.");
+
+        var uploadDirectory = Path.GetFullPath(
+            Path.Combine(
+                _environment.ContentRootPath,
+                "App_Data",
+                "uploads",
+                expectedFolder
+            )
+        );
+
+        var fullPath = Path.GetFullPath(
+            Path.Combine(_environment.ContentRootPath, normalizedPath)
+        );
+
+        var relativeToUploadDirectory = Path.GetRelativePath(
+            uploadDirectory,
+            fullPath
+        );
+
+        if (
+            relativeToUploadDirectory == ".." ||
+            relativeToUploadDirectory.StartsWith(
+                ".." + Path.DirectorySeparatorChar
+            ) ||
+            Path.IsPathRooted(relativeToUploadDirectory)
+        )
+        {
+            throw new UnauthorizedAccessException("Access to this file path is not allowed.");
+        }
+
+        return fullPath;
+    }
+
     public async Task<string> SaveImageAsync(IFormFile image)
     {
         if (image == null || image.Length == 0)
@@ -29,7 +73,7 @@ public class FileStorageService : IFileStorageService
 
         var allowedTypes = new Dictionary<string, string>
         {
-            [".jpg"] = "image/jpg",
+            [".jpg"] = "image/jpeg",
             [".jpeg"] = "image/jpeg",
             [".png"] = "image/png"
         };
@@ -99,12 +143,12 @@ public class FileStorageService : IFileStorageService
 
     public Task<FileStream> GetImageAsync(string imagePath)
     {
-        if (!File.Exists(imagePath))
-        {
-            throw new FileNotFoundException("No image was found with this path: ", imagePath);
-        }
+        var fullPath = ResolveUploadPath(imagePath, "images");
 
-        return Task.FromResult(File.OpenRead(imagePath));
+        if (!File.Exists(fullPath))
+            throw new FileNotFoundException("Image not found.");
+
+        return Task.FromResult(File.OpenRead(fullPath));
     }
 
 
@@ -176,10 +220,11 @@ public class FileStorageService : IFileStorageService
 
     public Task<FileStream> GetDocumentAsync(string documentPath)
     {
-        if (!File.Exists(documentPath))
-        {
-            throw new FileNotFoundException("No document was found with this path: ", documentPath);
-        }
-        return Task.FromResult(File.OpenRead(documentPath));
+        var fullPath = ResolveUploadPath(documentPath, "documents");
+
+        if (!File.Exists(fullPath))
+            throw new FileNotFoundException("Document not found.");
+
+        return Task.FromResult(File.OpenRead(fullPath));
     }
 }

@@ -159,9 +159,25 @@ public class ArticlesController : ControllerBase
 
     // Delete(delete) operation end-point
     [HttpDelete("{id}")]
-
+    [Authorize]
     public async Task<IActionResult> DeleteArticle(int id)
     {
+
+        var article = await _articleService.GetByIdAsync(id);
+
+        if (article == null)
+            return NotFound();
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        var isAdmin = User.IsInRole("Admin");
+
+        if (userId == null)
+            return Unauthorized();
+
+        if (!isAdmin && article.UserId != userId)
+            return NotFound();
+
         var deleteArticle = await _articleService.DeleteAsync(id);
 
         if (!deleteArticle)
@@ -171,11 +187,33 @@ public class ArticlesController : ControllerBase
         return NoContent();
     }
 
+
+    private string? GetCurrentUserId()
+    {
+        return User.FindFirst(
+            System.Security.Claims.ClaimTypes.NameIdentifier
+        )?.Value;
+    }
+
+    private bool IsAdmin()
+    {
+        return User.IsInRole("Admin");
+    }
+
+
     // Post(create) operation end-point for cover images.
+
+    [Authorize]
     [HttpPost("{id}/cover-image")]
     public async Task<IActionResult> UploadCoverImage(int id, IFormFile image)
     {
-        var uploadImage = await _articleService.UploadCoverImageAsync(id, image);
+
+        var userId = GetCurrentUserId();
+
+        if (userId == null)
+            return Unauthorized();
+
+        var uploadImage = await _articleService.UploadCoverImageAsync(id, image, userId, IsAdmin());
 
         if (uploadImage == null)
         {
@@ -190,7 +228,7 @@ public class ArticlesController : ControllerBase
     [HttpGet("{id}/cover-image")]
     public async Task<IActionResult> GetCoverImage(int id)
     {
-        var article = await _articleService.GetArticleForCoverImageAsync(id);
+        var article = await _articleService.GetArticleForCoverImageAsync(id, GetCurrentUserId(), IsAdmin());
 
         if (article == null)
         {
@@ -210,6 +248,7 @@ public class ArticlesController : ControllerBase
 
     //  Post(create) operation end-point for article documents.
 
+    [Authorize]
     [HttpPost("{id}/document")]
     public async Task<IActionResult> UploadDocument(int id, IFormFile document)
     {
@@ -220,8 +259,12 @@ public class ArticlesController : ControllerBase
             {
                 return BadRequest("Document is missing or empty.");
             }
+            var userId = GetCurrentUserId();
 
-            var uploadDocument = await _articleService.UploadDocumentAsync(id, document);
+            if (userId == null)
+                return Unauthorized();
+
+            var uploadDocument = await _articleService.UploadDocumentAsync(id, document, userId, IsAdmin());
 
             if (uploadDocument == null)
             {
@@ -241,7 +284,7 @@ public class ArticlesController : ControllerBase
 
     public async Task<IActionResult> GetArticleDocument(int id)
     {
-        var article = await _articleService.GetArticleDocumentAsync(id);
+        var article = await _articleService.GetArticleDocumentAsync(id, GetCurrentUserId(), IsAdmin());
 
         if (article == null)
         {
@@ -264,7 +307,7 @@ public class ArticlesController : ControllerBase
 
     public async Task<IActionResult> PublishArticle(int id)
     {
-        var article = await _articleService.UpdateStatusAsync(id, "Pusblished");
+        var article = await _articleService.UpdateStatusAsync(id, "Published");
 
         if (article == null)
             return NotFound();

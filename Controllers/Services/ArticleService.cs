@@ -137,17 +137,34 @@ public class ArticleService : IArticleService
         return true;
     }
 
-    public async Task<Article?> UploadCoverImageAsync(int id, IFormFile image)
-    {
-        var article = await _context.Articles.FirstOrDefaultAsync(a => a.Id == id);
 
-        if (article == null)
+    private static bool CanAccessArticle(
+    Article article,
+    string? userId,
+    bool isAdmin)
+    {
+        return article.Status == "Published" ||
+               isAdmin ||
+               (!string.IsNullOrEmpty(userId) && article.UserId == userId);
+    }
+
+    public async Task<Article?> UploadCoverImageAsync(
+        int id, IFormFile image, string userId, bool isAdmin)
+    {
+        var article = await _context.Articles
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (article == null || (!isAdmin && article.UserId != userId))
             return null;
 
         var imagePath = await _fileStorage.SaveImageAsync(image);
 
         article.CoverImagePath = imagePath;
-        article.CoverImageContentType = image.ContentType;
+        article.CoverImageContentType =
+            Path.GetExtension(image.FileName).ToLowerInvariant() == ".jpg" ||
+            Path.GetExtension(image.FileName).ToLowerInvariant() == ".jpeg"
+                ? "image/jpeg"
+                : image.ContentType;
         article.CoverImageSizeBytes = image.Length;
 
         await _context.SaveChangesAsync();
@@ -156,26 +173,24 @@ public class ArticleService : IArticleService
     }
 
 
-    public async Task<Article?> GetArticleForCoverImageAsync(int id)
-    {
-        var retrieveId = await _context.Articles.FindAsync(id);
-
-        if (retrieveId == null)
-        {
-            return null;
-        }
-
-        return retrieveId;
-    }
-
-    public async Task<Article?> UploadDocumentAsync(int id, IFormFile document)
+    public async Task<Article?> GetArticleForCoverImageAsync(
+        int id, string? userId, bool isAdmin)
     {
         var article = await _context.Articles.FindAsync(id);
 
-        if (article == null)
-        {
+        if (article == null || !CanAccessArticle(article, userId, isAdmin))
             return null;
-        }
+
+        return article;
+    }
+
+    public async Task<Article?> UploadDocumentAsync(
+        int id, IFormFile document, string userId, bool isAdmin)
+    {
+        var article = await _context.Articles.FindAsync(id);
+
+        if (article == null || (!isAdmin && article.UserId != userId))
+            return null;
 
         var documentPath = await _fileStorage.SaveDocumentAsync(document);
 
@@ -189,30 +204,29 @@ public class ArticleService : IArticleService
         return article;
     }
 
-    public async Task<Article?> GetArticleDocumentAsync(int id)
+    public async Task<Article?> GetArticleDocumentAsync(
+        int id, string? userId, bool isAdmin)
     {
-        var getId = await _context.Articles.FindAsync(id);
+        var article = await _context.Articles.FindAsync(id);
 
-        if (getId == null)
-        {
+        if (article == null || !CanAccessArticle(article, userId, isAdmin))
             return null;
-        }
 
-        return getId;
+        return article;
     }
 
     public async Task<Article?> UpdateStatusAsync(int id, string status)
     {
         var article = await _context.Articles.FindAsync(id);
 
-        if(article == null)
-           return null;
+        if (article == null)
+            return null;
 
         article.Status = status;
         article.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
 
-        return article;   
+        return article;
     }
 }
