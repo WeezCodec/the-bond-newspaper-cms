@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Identity;
 using NewspaperApi.Identity;
 using Microsoft.EntityFrameworkCore;
 using NewspaperApi.Data;
-using NewspaperApi.Service;
 using NewspaperApi.Services;
 
 
@@ -87,8 +86,10 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+
 builder.Services.AddScoped<IArticleService, ArticleService>();
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())

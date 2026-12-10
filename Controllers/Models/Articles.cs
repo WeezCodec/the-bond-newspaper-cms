@@ -29,4 +29,5 @@ public class Article
     public string? DocumentFileName { get; set; }
     public string? DocumentContentType { get; set; }
     public long? DocumentSizeBytes { get; set; }
+    public ICollection<ArticleFeedback> Feedbacks {get; set;} = new List<ArticleFeedback>();
 }

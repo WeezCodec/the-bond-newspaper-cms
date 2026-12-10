@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 import type { Article, ArticlePaginationResponse } from "@/types/article";
+import NotificationPanel from "@/app/components/NotificationPanel";
 
 interface AuthResponse {
   id: string;
@@ -177,6 +178,14 @@ export default function WriterDashboard() {
         >
           Sign out
         </button>
+        <header className="flex items-center justify-between">
+          <h1>Writer Dashboard</h1>
+
+          <div className="flex items-center gap-4">
+            <NotificationPanel />
+            {/* Existing profile/logout controls */}
+          </div>
+        </header>
       </header>
 
       <section className="max-w-6xl mx-auto mt-12">

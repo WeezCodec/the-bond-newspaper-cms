@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using NewspaperApi.Identity;
 using NewspaperApi.Models;
+using Org.BouncyCastle.Crypto.Generators;
+using MySqlX.XDevAPI;
 
 namespace NewspaperApi.Data;
 
@@ -16,6 +18,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     }
 
     public DbSet<Article> Articles { get; set; }
+    public DbSet<ArticleFeedback> ArticleFeedbacks { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -26,6 +30,32 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         .WithMany()
         .HasForeignKey(article => article.UserId)
         .OnDelete(DeleteBehavior.Restrict);
+
+
+        modelBuilder.Entity<ArticleFeedback>()
+            .HasOne(feedback => feedback.Article)
+            .WithMany(article => article.Feedbacks)
+            .HasForeignKey(feedback => feedback.ArticleId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ArticleFeedback>()
+            .HasOne(feedback => feedback.AdminUser)
+            .WithMany()
+            .HasForeignKey(feedback => feedback.AdminUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Notification>()
+            .HasOne(notification => notification.User)
+            .WithMany()
+            .HasForeignKey(notification => notification.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Notification>()
+            .HasOne(notification => notification.Feedback)
+            .WithMany()
+            .HasForeignKey(notification => notification.FeedbackId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
+
 
 };

@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using NewspaperApi.Data;
 using NewspaperApi.DTOs;
 using NewspaperApi.Models;
-using NewspaperApi.Service;
 
 namespace NewspaperApi.Services;
 
@@ -228,5 +227,67 @@ public class ArticleService : IArticleService
         await _context.SaveChangesAsync();
 
         return article;
+    }
+
+    public async Task<List<string>> GetPublishedCategoriesAsync()
+    {
+        return await _context.Articles.Where(a => a.Status == "Published" && a.Category != null && a.Category != "")
+        .Select(a => a.Category.Trim().ToLower()).Distinct().OrderBy(category => category).ToListAsync();
+    }
+
+    public async Task<ArticleFeedbackDto> CreateFeedbackAsync(
+    int articleId,
+    string adminUserId,
+    CreateArticleFeedbackDto request)
+    {
+        var article = await _context.Articles
+            .FirstOrDefaultAsync(a => a.Id == articleId);
+
+        if (article == null)
+            throw new InvalidOperationException("Article not found.");
+
+        if (string.IsNullOrWhiteSpace(article.UserId))
+            throw new InvalidOperationException("Article has no assigned owner.");
+
+        var feedback = new ArticleFeedback
+        {
+            ArticleId = articleId,
+            AdminUserId = adminUserId,
+            Message = request.Message
+        };
+
+        var notification = new Notification
+        {
+            UserId = article.UserId,
+            Feedback = feedback
+        };
+
+        _context.ArticleFeedbacks.Add(feedback);
+        _context.Notifications.Add(notification);
+
+        await _context.SaveChangesAsync();
+
+        return new ArticleFeedbackDto
+        {
+            Id = feedback.Id,
+            ArticleId = feedback.ArticleId,
+            Message = feedback.Message,
+            CreatedAt = feedback.CreatedAt
+        };
+    }
+
+    public async Task<List<ArticleFeedbackDto>> GetFeedbackAsync(int articleId)
+    {
+        return await _context.ArticleFeedbacks
+           .Where(feedback => feedback.ArticleId == articleId)
+           .OrderByDescending(feedback => feedback.CreatedAt)
+           .Select(feedback => new ArticleFeedbackDto
+           {
+               Id = feedback.Id,
+               ArticleId = feedback.ArticleId,
+               Message = feedback.Message,
+               CreatedAt = feedback.CreatedAt
+           })
+           .ToListAsync();
     }
 }

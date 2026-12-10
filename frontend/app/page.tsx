@@ -15,6 +15,7 @@ export default function Home() {
   const [pagination, setPagination] =
     useState<ArticlePaginationResponse | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [categories, setCategories] = useState<string[]>([]);
 
   const pageSize = 10;
   const apiBaseUrl = "/backend-api";
@@ -108,6 +109,39 @@ export default function Home() {
       year: "numeric",
     });
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchCategories = async () => {
+      try {
+        const result = await apiRequest<string[]>("/api/articles/categories", {
+          credentials: "omit",
+          signal: controller.signal,
+        });
+
+        if (!controller.signal.aborted) {
+          setCategories(result);
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          console.error("Unable to load categories:", err);
+        }
+      }
+    };
+
+    fetchCategories();
+
+    const interval = setInterval(fetchCategories, 60_000);
+
+    window.addEventListener("focus", fetchCategories);
+
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+      window.removeEventListener("focus", fetchCategories);
+    };
+  }, []);
+
   return (
     <main className="min-h-screen bg-[#F5F3EE] text-[#172536]">
       {/* Header */}
@@ -182,14 +216,23 @@ export default function Home() {
                 Filter by category
               </label>
 
-              <input
+              <select
                 id="category-filter"
-                type="text"
                 value={category}
-                onChange={(e) => handleCategoryChange(e.target.value)}
-                placeholder="Enter a category..."
+                onChange={(e) => {
+                  setCategory(e.target.value);
+                  setPageNumber(1);
+                }}
                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 outline-none focus:border-[#B58B45]"
-              />
+              >
+                <option value="">All categories</option>
+
+                {categories.map((item) => (
+                  <option key={item} value={item}>
+                    {item.charAt(0).toUpperCase() + item.slice(1)}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 

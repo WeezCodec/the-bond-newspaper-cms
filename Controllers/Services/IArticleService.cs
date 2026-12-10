@@ -2,7 +2,7 @@ using NewspaperApi.DTOs;
 using NewspaperApi.Models;
 using Microsoft.AspNetCore.Http;
 
-namespace NewspaperApi.Service;
+namespace NewspaperApi.Services;
 
 public interface IArticleService
 {
@@ -29,4 +29,9 @@ public interface IArticleService
   Task<Article?> GetArticleDocumentAsync(int id, string? userId, bool isAdmin);
 
   Task<Article?> UpdateStatusAsync(int id, string status);
+  Task<List<string>> GetPublishedCategoriesAsync();
+  Task<ArticleFeedbackDto> CreateFeedbackAsync(
+    int articleId, string adminUserId, CreateArticleFeedbackDto request
+  );
+  Task<List<ArticleFeedbackDto>> GetFeedbackAsync(int articleId);
 }

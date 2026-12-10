@@ -12,7 +12,7 @@ export interface Article{
     coverImageContentType: string | null;
     coverImageSizeBytes: number | null;
     documentPath: string | null;
-    docuemntFileName: string | null;
+    documentFileName: string | null;
     documentContentType: string | null;
     documentSizeBytes: number | null
 }
@@ -23,4 +23,11 @@ export interface ArticlePaginationResponse {
     pageSize: number;
     totalPages: number;
     articles: Article[];
+}
+
+export interface ArticleFeedback{
+    id:number;
+    articleId: number;
+    message: string;
+    createdAt: string;
 }

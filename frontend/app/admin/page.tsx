@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 import type { Article, ArticlePaginationResponse } from "@/types/article";
+import Link from "next/link";
 
 interface AuthResponse {
   id: string;
@@ -261,8 +262,13 @@ export default function AdminDashboard() {
                     key={article.id}
                     className="flex flex-col gap-4 px-6 py-5 lg:flex-row lg:items-center lg:justify-between"
                   >
-                    <div className="min-w-0 flex-1">
-                      <h4 className="font-semibold">{article.title}</h4>
+                    <Link
+                      href={`/admin/review?id=${article.id}`}
+                      className="min-w-0 flex-1 block cursor-pointer group"
+                    >
+                      <h4 className="font-semibold group-hover:text-[#B58B45] transition-colors">
+                        {article.title}
+                      </h4>
 
                       <p className="mt-1 text-sm text-[#172536]/55">
                         {article.author} · {article.category}
@@ -279,7 +285,7 @@ export default function AdminDashboard() {
                       >
                         {status}
                       </span>
-                    </div>
+                    </Link>
 
                     <div className="flex flex-wrap gap-2">
                       {status !== "published" && (
@@ -300,7 +306,7 @@ export default function AdminDashboard() {
                         </button>
                       )}
 
-                      {status !== "rejected" && (
+                      {status !== "published" && status !== "rejected" &&(
                         <button
                           onClick={() =>
                             updateArticleStatus(

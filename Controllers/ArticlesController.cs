@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using NewspaperApi.DTOs;
-using NewspaperApi.Service;
+// using NewspaperApi.Service;
 using NewspaperApi.Services;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
@@ -326,5 +326,65 @@ public class ArticlesController : ControllerBase
             return NotFound();
 
         return Ok(article);
+    }
+
+    [HttpGet("categories")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetCategories()
+    {
+        var categories = await _articleService.GetPublishedCategoriesAsync();
+
+        return Ok(categories);
+    }
+
+
+
+    [HttpPost("{id}/feedback")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> CreateFeedback(
+    int id,
+    CreateArticleFeedbackDto request)
+    {
+        var article = await _articleService.GetByIdAsync(id);
+
+        if (article == null)
+            return NotFound("Article not found.");
+
+        var adminUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (adminUserId == null)
+            return Unauthorized();
+
+        var feedback = await _articleService.CreateFeedbackAsync(
+            id,
+            adminUserId,
+            request
+        );
+
+        return CreatedAtAction(
+            nameof(GetFeedback),
+            new { id },
+            feedback
+        );
+    }
+
+    [HttpGet("{id}/feedback")]
+    [Authorize]
+    public async Task<IActionResult> GetFeedback(int id)
+    {
+        var article = await _articleService.GetByIdAsync(id);
+
+        if (article == null)
+            return NotFound("Article not found.");
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isAdmin = User.IsInRole("Admin");
+
+        if (!isAdmin && article.UserId != userId)
+            return Forbid();
+
+        var feedback = await _articleService.GetFeedbackAsync(id);
+
+        return Ok(feedback);
     }
 }
