@@ -235,7 +235,7 @@ export default function WriterDashboard() {
             </p>
 
             <h1 className="mt-3 font-serif text-3xl font-bold tracking-tight text-[#172536] sm:text-4xl lg:text-5xl">
-              Welcome back.
+              Welcome back {user?.fullname}.
             </h1>
 
             <p className="mt-3 text-sm leading-7 text-[#697582]">
