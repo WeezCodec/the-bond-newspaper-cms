@@ -176,14 +176,14 @@ export default function RegisterPage() {
                   htmlFor="fullname"
                   className="mb-2 block text-sm font-semibold text-[#172536]"
                 >
-                  Full Name
+                  Username
                 </label>
 
                 <input
-                  id="fullname"
-                  type="fullname"
+                  id="username"
+                  type="username"
                   required
-                  autoComplete="fullname"
+                  autoComplete="username"
                   value={fullname}
                   onChange={(event) => setFullname(event.target.value)}
                   placeholder="John Doe"

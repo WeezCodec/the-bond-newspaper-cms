@@ -33,8 +33,9 @@ public class AuthController : ControllerBase
 
         var user = new ApplicationUser
         {
-            UserName = request.FullName,
-            Email = request.Email
+            UserName = request.Email,
+            Email = request.Email,
+            FullName = request.FullName
         };
 
         var createResult = await _userManager.CreateAsync(user, request.Password);
@@ -65,6 +66,7 @@ public class AuthController : ControllerBase
         {
             Id = user.Id,
             Email = user.Email!,
+            FullName = user.FullName,
             Roles = roles
         });
     }
@@ -93,6 +95,7 @@ public class AuthController : ControllerBase
         {
             Id = user.Id,
             Email = user.Email!,
+            FullName = user.FullName,
             Roles = roles
         });
     }
@@ -112,6 +115,7 @@ public class AuthController : ControllerBase
         {
             Id = user.Id,
             Email = user.Email!,
+            FullName = user.FullName,
             Roles = roles
         });
     }
