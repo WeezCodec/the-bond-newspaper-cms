@@ -33,7 +33,7 @@ public class AuthController : ControllerBase
 
         var user = new ApplicationUser
         {
-            UserName = request.Email,
+            UserName = request.FullName,
             Email = request.Email
         };
 

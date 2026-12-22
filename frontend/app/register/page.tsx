@@ -8,11 +8,13 @@ import Link from "next/link";
 interface AuthResponse {
   id: string;
   email: string;
+  fullname: string;
   roles: string[];
 }
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
+  const [fullname, setFullname] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -38,6 +40,7 @@ export default function RegisterPage() {
         method: "POST",
         body: JSON.stringify({
           email,
+          fullname,
           password,
           confirmPassword,
         }),
@@ -164,6 +167,26 @@ export default function RegisterPage() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="you@example.com"
+                  className="w-full rounded-lg border border-[#DED9CF] bg-[#FFFEFB] px-4 py-3.5 text-sm text-[#172536] outline-none transition placeholder:text-[#A0A5AA] hover:border-[#B8B1A5] focus:border-[#B58B45] focus:ring-2 focus:ring-[#B58B45]/10"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="fullname"
+                  className="mb-2 block text-sm font-semibold text-[#172536]"
+                >
+                  Full Name
+                </label>
+
+                <input
+                  id="fullname"
+                  type="fullname"
+                  required
+                  autoComplete="fullname"
+                  value={fullname}
+                  onChange={(event) => setFullname(event.target.value)}
+                  placeholder="John Doe"
                   className="w-full rounded-lg border border-[#DED9CF] bg-[#FFFEFB] px-4 py-3.5 text-sm text-[#172536] outline-none transition placeholder:text-[#A0A5AA] hover:border-[#B8B1A5] focus:border-[#B58B45] focus:ring-2 focus:ring-[#B58B45]/10"
                 />
               </div>
