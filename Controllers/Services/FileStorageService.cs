@@ -75,7 +75,9 @@ public class FileStorageService : IFileStorageService
         {
             [".jpg"] = "image/jpeg",
             [".jpeg"] = "image/jpeg",
-            [".png"] = "image/png"
+            [".png"] = "image/png",
+            [".webp"] = "image/webp",
+            [".jfif"] = "image/jpeg"
         };
 
         if (!allowedTypes.TryGetValue(extension, out var expectedType))
@@ -84,7 +86,7 @@ public class FileStorageService : IFileStorageService
         if (image.ContentType != expectedType)
             throw new ArgumentException("Image content type does not match its extension");
 
-        byte[] signature = new byte[8];
+        byte[] signature = new byte[12];
 
         await using (var input = image.OpenReadStream())
         {
@@ -104,8 +106,19 @@ public class FileStorageService : IFileStorageService
                     0x0D, 0x0A, 0x1A, 0x0A
                 });
 
-            if (!isJpeg && !isPng)
-                throw new ArgumentException("The uploaded file is not a valid JPG or PNG image.");
+            bool isWebp =
+                bytesRead >= 12 &&
+                signature[0] == 0x52 && // R
+                signature[1] == 0x49 && // I
+                signature[2] == 0x46 && // F
+                signature[3] == 0x46 && // F
+                signature[8] == 0x57 && // W
+                signature[9] == 0x45 && // E
+                signature[10] == 0x42 && // B
+                signature[11] == 0x50;  // P    
+
+            if (!isJpeg && !isPng && !isWebp)
+                throw new ArgumentException("The uploaded file is not a valid JPG, PNG or WEBP image.");
         }
 
         var filename = $"{Guid.NewGuid()}{extension}";

@@ -11,7 +11,7 @@ import NotificationPanel from "@/app/components/NotificationPanel";
 interface AuthResponse {
   id: string;
   email: string;
-  fullname: string;
+  fullName: string;
   roles: string[];
 }
 
@@ -211,7 +211,7 @@ export default function WriterDashboard() {
             <div className="hidden border-l border-[#DED9CF] pl-5 sm:block">
               <p className="text-xs text-[#697582]">Signed in as</p>
               <p className="mt-1 max-w-[180px] truncate text-sm font-semibold text-[#172536]">
-                {user?.fullname}
+                {user?.fullName}
               </p>
             </div>
 
@@ -235,7 +235,7 @@ export default function WriterDashboard() {
             </p>
 
             <h1 className="mt-3 font-serif text-3xl font-bold tracking-tight text-[#172536] sm:text-4xl lg:text-5xl">
-              Welcome back {user?.fullname}.
+              Welcome back, {user?.fullName}.
             </h1>
 
             <p className="mt-3 text-sm leading-7 text-[#697582]">

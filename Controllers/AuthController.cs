@@ -66,7 +66,7 @@ public class AuthController : ControllerBase
         {
             Id = user.Id,
             Email = user.Email!,
-            FullName = user.FullName,
+            FullName = user.FullName!,
             Roles = roles
         });
     }
@@ -95,7 +95,7 @@ public class AuthController : ControllerBase
         {
             Id = user.Id,
             Email = user.Email!,
-            FullName = user.FullName,
+            FullName = user.FullName!,
             Roles = roles
         });
     }
@@ -115,7 +115,7 @@ public class AuthController : ControllerBase
         {
             Id = user.Id,
             Email = user.Email!,
-            FullName = user.FullName,
+            FullName = user.FullName!,
             Roles = roles
         });
     }
