@@ -1,20 +1,16 @@
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using NewspaperApi.Identity;
 using NewspaperApi.Models;
-using Org.BouncyCastle.Crypto.Generators;
-using MySqlX.XDevAPI;
 
 namespace NewspaperApi.Data;
 
-// ED25519 key fingerprint is: SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU
-// SHA256:5NerP7Cil3BS1H2G0PCre/cZzT8ignkR1CSu7PAzV60 uthmanyas23@gmail.comcll
-
 public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options)
     {
-
     }
 
     public DbSet<Article> Articles { get; set; }
@@ -26,11 +22,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<Article>()
-        .HasOne(article => article.User)
-        .WithMany()
-        .HasForeignKey(article => article.UserId)
-        .OnDelete(DeleteBehavior.Restrict);
-
+            .HasOne(article => article.User)
+            .WithMany()
+            .HasForeignKey(article => article.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<ArticleFeedback>()
             .HasOne(feedback => feedback.Article)
@@ -51,11 +46,19 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Notification>()
+            .HasOne(notification => notification.Article)
+            .WithMany()
+            .HasForeignKey(notification => notification.ArticleId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Notification>()
             .HasOne(notification => notification.Feedback)
             .WithMany()
             .HasForeignKey(notification => notification.FeedbackId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Notification>()
+            .Property(notification => notification.Type)
+            .HasConversion<string>();
     }
-
-
-};
+}

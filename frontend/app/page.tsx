@@ -7,6 +7,22 @@ import { Article, ArticlePaginationResponse } from "@/types/article";
 import { apiRequest } from "@/lib/api";
 import PublicLayout from "./components/layout/PublicLayout";
 
+const categoryImages: Record<string, string> = {
+  technology:
+    "https://images.unsplash.com/photo-1775519520461-6b6e068d9250?auto=format&fit=crop&w=1400&q=80",
+  education:
+    "https://images.unsplash.com/photo-1758270705290-62b6294dd044?auto=format&fit=crop&w=1400&q=80",
+  politics:
+    "https://images.unsplash.com/photo-1768353086314-9ddfb405a057?auto=format&fit=crop&w=1400&q=80",
+  entertainment:
+    "https://images.unsplash.com/photo-1792345193491-c41b2d440469?auto=format&fit=crop&w=1400&q=80",
+  environment:
+    "https://images.unsplash.com/photo-1576804793751-3b4dcdd7295c?auto=format&fit=crop&w=1400&q=80",
+};
+
+const getFallbackImage = (category: string) =>
+  categoryImages[category?.toLowerCase().trim()] || null;
+
 export default function Home() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,21 +48,13 @@ export default function Home() {
         pageSize: String(pageSize),
       });
 
-      if (search.trim()) {
-        params.set("search", search.trim());
-      }
-
-      if (category.trim()) {
-        params.set("category", category.trim());
-      }
+      if (search.trim()) params.set("search", search.trim());
+      if (category.trim()) params.set("category", category.trim());
 
       try {
         const result = await apiRequest<ArticlePaginationResponse>(
           `/api/articles?${params.toString()}`,
-          {
-            credentials: "omit",
-            signal,
-          },
+          { credentials: "omit", signal },
         );
 
         if (signal.aborted) return;
@@ -62,9 +70,7 @@ export default function Home() {
             : "Unable to load publications.",
         );
       } finally {
-        if (!signal.aborted) {
-          setLoading(false);
-        }
+        if (!signal.aborted) setLoading(false);
       }
     },
     [pageNumber, search, category],
@@ -73,9 +79,10 @@ export default function Home() {
   useEffect(() => {
     const controller = new AbortController();
 
-    const timeout = setTimeout(() => {
-      fetchArticles(controller.signal);
-    }, 350);
+    const timeout = setTimeout(
+      () => fetchArticles(controller.signal),
+      350,
+    );
 
     return () => {
       clearTimeout(timeout);
@@ -83,9 +90,40 @@ export default function Home() {
     };
   }, [fetchArticles, retryCount]);
 
-  const handleRetry = () => {
-    setRetryCount((current) => current + 1);
-  };
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchCategories = async () => {
+      try {
+        const result = await apiRequest<string[]>(
+          "/api/articles/categories",
+          {
+            credentials: "omit",
+            signal: controller.signal,
+          },
+        );
+
+        if (!controller.signal.aborted) setCategories(result);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          console.error("Unable to load categories:", err);
+        }
+      }
+    };
+
+    fetchCategories();
+
+    const interval = setInterval(fetchCategories, 60_000);
+    window.addEventListener("focus", fetchCategories);
+
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+      window.removeEventListener("focus", fetchCategories);
+    };
+  }, []);
+
+  const handleRetry = () => setRetryCount((current) => current + 1);
 
   const handleSearchChange = (value: string) => {
     setSearch(value);
@@ -113,40 +151,14 @@ export default function Home() {
       year: "numeric",
     });
 
-  useEffect(() => {
-    const controller = new AbortController();
+  // Prefer uploaded cover images, then use category photography.
+  const getArticleImage = (article: Article) => {
+    if (article.coverImagePath) {
+      return `${apiBaseUrl}/api/articles/${article.id}/cover-image`;
+    }
 
-    const fetchCategories = async () => {
-      try {
-        const result = await apiRequest<string[]>(
-          "/api/articles/categories",
-          {
-            credentials: "omit",
-            signal: controller.signal,
-          },
-        );
-
-        if (!controller.signal.aborted) {
-          setCategories(result);
-        }
-      } catch (err) {
-        if (!controller.signal.aborted) {
-          console.error("Unable to load categories:", err);
-        }
-      }
-    };
-
-    fetchCategories();
-
-    const interval = setInterval(fetchCategories, 60_000);
-    window.addEventListener("focus", fetchCategories);
-
-    return () => {
-      controller.abort();
-      clearInterval(interval);
-      window.removeEventListener("focus", fetchCategories);
-    };
-  }, []);
+    return getFallbackImage(article.category);
+  };
 
   return (
     <PublicLayout>
@@ -167,7 +179,9 @@ export default function Home() {
                 <h1 className="mt-5 font-serif text-5xl font-bold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
                   The stories
                   <br />
-                  <span className="text-[#A27B3C]">behind the headlines.</span>
+                  <span className="text-[#A27B3C]">
+                    behind the headlines.
+                  </span>
                 </h1>
 
                 <p className="mt-6 max-w-2xl text-base leading-8 text-[#697582] sm:text-lg">
@@ -204,7 +218,6 @@ export default function Home() {
           id="publications"
           className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10"
         >
-          {/* Section heading */}
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A27B3C]">
@@ -385,7 +398,7 @@ export default function Home() {
           {!loading && !error && featuredArticle && (
             <>
               {/* Featured story */}
-              <section>
+              <section className="animate-[fadeInUp_0.7s_ease-out_both]">
                 <div className="mb-5 flex items-center gap-3">
                   <span className="h-px w-8 bg-[#B58B45]" />
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A27B3C]">
@@ -398,11 +411,11 @@ export default function Home() {
                     href={`/articles/${featuredArticle.id}`}
                     className="group relative block overflow-hidden bg-[#EAE5DC]"
                   >
-                    {featuredArticle.coverImagePath ? (
+                    {getArticleImage(featuredArticle) ? (
                       <img
-                        src={`${apiBaseUrl}/api/articles/${featuredArticle.id}/cover-image`}
+                        src={getArticleImage(featuredArticle)!}
                         alt={featuredArticle.title}
-                        className="aspect-[16/10] h-full min-h-[280px] w-full object-cover transition duration-700 group-hover:scale-105 lg:aspect-auto"
+                        className="aspect-[16/10] h-full min-h-[280px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 lg:aspect-auto"
                       />
                     ) : (
                       <div className="flex aspect-[16/10] min-h-[280px] items-center justify-center lg:aspect-auto">
@@ -474,21 +487,24 @@ export default function Home() {
                   </div>
 
                   <div className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-                    {latestArticles.map((article) => (
+                    {latestArticles.map((article, index) => (
                       <article
                         key={article.id}
-                        className="group flex flex-col"
+                        style={{
+                          animationDelay: `${Math.min(index * 100, 500)}ms`,
+                        }}
+                        className="group flex flex-col animate-[fadeInUp_0.6s_ease-out_both]"
                       >
                         <Link
                           href={`/articles/${article.id}`}
                           className="block overflow-hidden rounded-xl border border-[#DED9CF] bg-[#EAE5DC]"
                         >
-                          {article.coverImagePath ? (
+                          {getArticleImage(article) ? (
                             <img
-                              src={`${apiBaseUrl}/api/articles/${article.id}/cover-image`}
+                              src={getArticleImage(article)!}
                               alt={article.title}
                               loading="lazy"
-                              className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-105"
+                              className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                             />
                           ) : (
                             <div className="flex aspect-[16/10] items-center justify-center">
@@ -617,6 +633,31 @@ export default function Home() {
           </div>
         </section>
       </main>
+
+      {/* Subtle entrance animation */}
+      <style jsx global>{`
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(18px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          *,
+          *::before,
+          *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+          }
+        }
+      `}</style>
     </PublicLayout>
   );
 }

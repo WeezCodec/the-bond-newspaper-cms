@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 import type { Article } from "@/types/article";
+import type { Notification } from "@/types/notification";
 
 interface AuthResponse {
   id: string;
@@ -33,6 +34,8 @@ function EditArticleContent() {
   const [coverImage, setCoverImage] = useState<File | null>(null);
   const [document, setDocument] = useState<File | null>(null);
 
+  const [articleFeedback, setArticleFeedback] = useState<Notification[]>([]);
+
   useEffect(() => {
     let active = true;
 
@@ -58,8 +61,39 @@ function EditArticleContent() {
         setAuthor(loadedArticle.author);
         setCategory(loadedArticle.category);
         setLoading(false);
+
+        // Load feedback notifications for this article.
+        // A notification failure must not prevent the editor from loading.
+        try {
+          const allNotifications = await apiRequest<Notification[]>(
+            "/api/notifications",
+          );
+
+          if (!active) return;
+
+          const feedback = allNotifications
+            .filter(
+              (notification) =>
+                notification.articleId === Number(articleId) &&
+                notification.type === "Feedback",
+            )
+            .sort(
+              (a, b) =>
+                new Date(b.createdAt).getTime() -
+                new Date(a.createdAt).getTime(),
+            );
+
+          setArticleFeedback(feedback);
+        } catch (feedbackError) {
+          console.error(
+            "Unable to load article feedback:",
+            feedbackError,
+          );
+        }
       } catch {
-        router.replace("/dashboard");
+        if (active) {
+          router.replace("/dashboard");
+        }
       }
     }
 
@@ -215,6 +249,55 @@ function EditArticleContent() {
           >
             {notice}
           </div>
+        )}
+
+        {/* Editorial feedback */}
+        {articleFeedback.length > 0 && (
+          <section className="mb-8 overflow-hidden rounded-2xl border border-[#B58B45]/30 bg-[#FFFEFB] shadow-sm">
+            <div className="border-b border-[#DED9CF] bg-[#B58B45]/5 px-6 py-5 md:px-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#B58B45]">
+                    Editorial feedback
+                  </p>
+                  <h2 className="mt-2 font-serif text-xl font-bold">
+                    Admin review comments
+                  </h2>
+                  <p className="mt-1 text-sm text-[#697582]">
+                    Review these comments before making changes to your article.
+                  </p>
+                </div>
+
+                <span className="rounded-full border border-[#DED9CF] bg-white px-3 py-1.5 text-xs font-semibold text-[#697582]">
+                  {articleFeedback.length}{" "}
+                  {articleFeedback.length === 1 ? "comment" : "comments"}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-4 p-6 md:p-8">
+              {articleFeedback.map((feedback, index) => (
+                <div
+                  key={feedback.id}
+                  className="rounded-xl border border-[#DED9CF] bg-white p-5"
+                >
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#B58B45]">
+                      Feedback {articleFeedback.length - index}
+                    </span>
+
+                    <span className="text-xs text-[#697582]">
+                      {new Date(feedback.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+
+                  <p className="whitespace-pre-wrap text-sm leading-7 text-[#465463]">
+                    {feedback.message}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
         )}
 
         <form
@@ -492,7 +575,9 @@ function EditArticleContent() {
                       ▤
                     </span>
                     <span className="text-sm font-semibold">
-                      {document ? "Choose another document" : "Replace document"}
+                      {document
+                        ? "Choose another document"
+                        : "Replace document"}
                     </span>
                     <span className="mt-1 text-xs text-[#697582]">
                       PDF, DOC or DOCX
@@ -570,7 +655,9 @@ function EditArticleContent() {
                     Saving changes...
                   </>
                 ) : (
-                  <>Save changes <span aria-hidden="true">→</span></>
+                  <>
+                    Save changes <span aria-hidden="true">→</span>
+                  </>
                 )}
               </button>
 

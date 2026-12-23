@@ -4,6 +4,7 @@ using NewspaperApi.DTOs;
 using NewspaperApi.Services;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using NewspaperApi.Models;
 
 namespace NewspaperApi.Controllers;
 

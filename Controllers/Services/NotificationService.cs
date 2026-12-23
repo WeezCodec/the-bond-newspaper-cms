@@ -1,6 +1,8 @@
+
 using Microsoft.EntityFrameworkCore;
 using NewspaperApi.Data;
 using NewspaperApi.DTOs;
+using NewspaperApi.Models;
 
 namespace NewspaperApi.Services;
 
@@ -21,9 +23,10 @@ public class NotificationService : INotificationService
             .Select(n => new NotificationDto
             {
                 Id = n.Id,
-                ArticleId = n.Feedback.ArticleId,
-                ArticleTitle = n.Feedback.Article.Title,
-                FeedbackMessage = n.Feedback.Message,
+                ArticleId = n.ArticleId,
+                ArticleTitle = n.Article.Title,
+                Type = n.Type.ToString(),
+                Message = n.Message,
                 IsRead = n.IsRead,
                 CreatedAt = n.CreatedAt
             })
@@ -44,5 +47,11 @@ public class NotificationService : INotificationService
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+    public async Task CreateAsync(Notification notification)
+    {
+        _context.Notifications.Add(notification);
+        await _context.SaveChangesAsync();
     }
 }
