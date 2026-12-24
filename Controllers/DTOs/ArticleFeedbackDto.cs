@@ -6,4 +6,5 @@ public class ArticleFeedbackDto
     public int ArticleId { get; set; }
     public required string Message { get; set; }
     public DateTime CreatedAt { get; set; }
+    public bool IsClosed { get; set; }
 }

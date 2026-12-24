@@ -16,6 +16,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Article> Articles { get; set; }
     public DbSet<ArticleFeedback> ArticleFeedbacks { get; set; }
     public DbSet<Notification> Notifications { get; set; }
+    public DbSet<FeedbackMessage> FeedbackMessages { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -60,5 +61,17 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Notification>()
             .Property(notification => notification.Type)
             .HasConversion<string>();
+
+        modelBuilder.Entity<FeedbackMessage>()
+            .HasOne(m => m.Feedback)
+            .WithMany(f => f.Messages)
+            .HasForeignKey(m => m.FeedbackId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<FeedbackMessage>()
+            .HasOne(m => m.Sender)
+            .WithMany()
+            .HasForeignKey(m => m.SenderId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

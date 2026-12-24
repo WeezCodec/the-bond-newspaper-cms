@@ -2,10 +2,11 @@
 "use client";
 
 import { Suspense, useEffect, useState, type FormEvent } from "react";
-import { useParams, useRouter } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 import type { Article } from "@/types/article";
-import type { Notification } from "@/types/notification";
+// import type { Notification } from "@/types/notification";
+import FeedbackConversation from "@/app/components/FeedbackConversation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 
 interface AuthResponse {
   id: string;
@@ -13,9 +14,19 @@ interface AuthResponse {
   roles: string[];
 }
 
+interface ArticleFeedback {
+  id: number;
+  articleId: number;
+  message: string;
+  createdAt: string;
+  isClosed: boolean;
+}
+
 function EditArticleContent() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
+  const requestedFeedbackId = Number(searchParams.get("feedbackId")) || null;
   const articleId = params.id;
 
   const [loading, setLoading] = useState(true);
@@ -34,7 +45,8 @@ function EditArticleContent() {
   const [coverImage, setCoverImage] = useState<File | null>(null);
   const [document, setDocument] = useState<File | null>(null);
 
-  const [articleFeedback, setArticleFeedback] = useState<Notification[]>([]);
+  const [articleFeedback, setArticleFeedback] = useState<ArticleFeedback[]>([]);
+  const [activeConversationId, setActiveConversationId] = useState<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -64,31 +76,25 @@ function EditArticleContent() {
 
         // Load feedback notifications for this article.
         // A notification failure must not prevent the editor from loading.
+        // Load actual article feedback conversations.
         try {
-          const allNotifications = await apiRequest<Notification[]>(
-            "/api/notifications",
+          const feedback = await apiRequest<ArticleFeedback[]>(
+            `/api/articles/${articleId}/feedback`,
           );
 
           if (!active) return;
 
-          const feedback = allNotifications
-            .filter(
-              (notification) =>
-                notification.articleId === Number(articleId) &&
-                notification.type === "Feedback",
-            )
-            .sort(
-              (a, b) =>
-                new Date(b.createdAt).getTime() -
-                new Date(a.createdAt).getTime(),
-            );
-
           setArticleFeedback(feedback);
+
+          // Automatically open the conversation selected from the inbox.
+          if (
+            requestedFeedbackId &&
+            feedback.some((item) => item.id === requestedFeedbackId)
+          ) {
+            setActiveConversationId(requestedFeedbackId);
+          }
         } catch (feedbackError) {
-          console.error(
-            "Unable to load article feedback:",
-            feedbackError,
-          );
+          console.error("Unable to load article feedback:", feedbackError);
         }
       } catch {
         if (active) {
@@ -102,7 +108,7 @@ function EditArticleContent() {
     return () => {
       active = false;
     };
-  }, [articleId, router]);
+  }, [articleId, router, requestedFeedbackId]);;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -294,6 +300,33 @@ function EditArticleContent() {
                   <p className="whitespace-pre-wrap text-sm leading-7 text-[#465463]">
                     {feedback.message}
                   </p>
+
+                  {/* {feedback.feedbackId && ( */}
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveConversationId(
+                            activeConversationId === feedback.id
+                              ? null
+                              : feedback.id,
+                          )
+                        }
+                        className="mt-4 text-xs font-semibold text-[#B58B45] hover:text-[#172536]"
+                      >
+                        {activeConversationId === feedback.id
+                          ? "Hide conversation ↑"
+                          : "View conversation and reply →"}
+                      </button>
+
+                      {activeConversationId === feedback.id && (
+                        <FeedbackConversation
+                          feedbackId={feedback.id}
+                          isAdmin={false}
+                        />
+                      )}
+                    </>
+                  {/* )} */}
                 </div>
               ))}
             </div>

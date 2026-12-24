@@ -7,6 +7,7 @@ import Link from "next/link";
 import { apiRequest } from "@/lib/api";
 import type { Article, ArticlePaginationResponse } from "@/types/article";
 import NotificationPanel from "@/app/components/NotificationPanel";
+import WriterMessageInbox from "@/app/components/WriterMessageInbox";
 
 interface AuthResponse {
   id: string;
@@ -349,6 +350,8 @@ export default function WriterDashboard() {
         </section>
 
         {/* Articles */}
+        {/* Writer message inbox */}
+        <WriterMessageInbox articles={articles} />
         <section className="mt-14">
           <div className="flex flex-col justify-between gap-4 border-b border-[#DED9CF] pb-6 sm:flex-row sm:items-end">
             <div>

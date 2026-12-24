@@ -204,25 +204,37 @@ public class ArticlesController : ControllerBase
 
     // Post(create) operation end-point for cover images.
 
+
+
     [Authorize]
     [HttpPost("{id}/cover-image")]
     public async Task<IActionResult> UploadCoverImage(int id, IFormFile image)
     {
-
-        var userId = GetCurrentUserId();
-
-        if (userId == null)
-            return Unauthorized();
-
-        var uploadImage = await _articleService.UploadCoverImageAsync(id, image, userId, IsAdmin());
-
-        if (uploadImage == null)
+        try
         {
-            return NotFound();
-        }
+            var userId = GetCurrentUserId();
 
-        return Ok(uploadImage);
+            if (userId == null)
+                return Unauthorized();
+
+            var uploadImage = await _articleService.UploadCoverImageAsync(
+                id,
+                image,
+                userId,
+                IsAdmin()
+            );
+
+            if (uploadImage == null)
+                return NotFound();
+
+            return Ok(uploadImage);
+        }
+        catch (ArgumentException error)
+        {
+            return BadRequest(error.Message);
+        }
     }
+
 
     //  Get(retrieve) operation end-point for cover images.
 
@@ -387,5 +399,77 @@ public class ArticlesController : ControllerBase
         var feedback = await _articleService.GetFeedbackAsync(id);
 
         return Ok(feedback);
+    }
+
+    [HttpGet("feedback/{feedbackId}/messages")]
+    [Authorize]
+    public async Task<IActionResult> GetFeedbackConversation(int feedbackId)
+    {
+        var userId = GetCurrentUserId();
+        var isAdmin = IsAdmin();
+
+        try
+        {
+            var messages = await _articleService.GetConversationAsync(
+                feedbackId,
+                userId!,
+                isAdmin
+            );
+
+            return Ok(messages);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (InvalidOperationException)
+        {
+            return NotFound();
+        }
+    }
+
+    [HttpPost("feedback/{feedbackId}/messages")]
+    [Authorize]
+    public async Task<IActionResult> SendFeedbackMessage(
+    int feedbackId,
+    [FromBody] CreateArticleFeedbackDto request)
+    {
+        var userId = GetCurrentUserId();
+        var isAdmin = IsAdmin();
+
+        try
+        {
+            var message = await _articleService.SendFeedbackMessageAsync(
+                feedbackId,
+                userId!,
+                isAdmin,
+                request
+            );
+
+            if (message == null)
+                return NotFound();
+
+            return Ok(message);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+    }
+
+    [HttpPut("feedback/{feedbackId}/close")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> CloseFeedback(int feedbackId)
+    {
+        var closed = await _articleService.CloseFeedbackAsync(feedbackId);
+
+        if (!closed)
+            return NotFound();
+
+        return NoContent();
     }
 }

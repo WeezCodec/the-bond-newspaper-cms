@@ -132,6 +132,7 @@ public class ArticleService : IArticleService
         return article;
     }
 
+
     public async Task<bool> DeleteAsync(int id)
     {
         var article = await _context.Articles
@@ -140,12 +141,19 @@ public class ArticleService : IArticleService
         if (article == null)
             return false;
 
+        var notifications = await _context.Notifications
+            .Where(n => n.ArticleId == id)
+            .ToListAsync();
+
+        _context.Notifications.RemoveRange(notifications);
+
         _context.Articles.Remove(article);
 
         await _context.SaveChangesAsync();
 
         return true;
     }
+
 
     private static bool CanAccessArticle(
         Article article,
@@ -313,8 +321,7 @@ public class ArticleService : IArticleService
             throw new InvalidOperationException("Article not found.");
 
         if (string.IsNullOrWhiteSpace(article.UserId))
-            throw new InvalidOperationException(
-                "Article has no assigned owner.");
+            throw new InvalidOperationException("Article has no assigned owner.");
 
         await using var transaction =
             await _context.Database.BeginTransactionAsync();
@@ -327,9 +334,17 @@ public class ArticleService : IArticleService
         };
 
         _context.ArticleFeedbacks.Add(feedback);
-
-        // Save first so the feedback receives its database ID.
         await _context.SaveChangesAsync();
+
+        var initialMessage = new FeedbackMessage
+        {
+            FeedbackId = feedback.Id,
+            SenderId = adminUserId,
+            SenderRole = "Admin",
+            Message = request.Message.Trim()
+        };
+
+        _context.FeedbackMessages.Add(initialMessage);
 
         var notification = new Notification
         {
@@ -341,6 +356,7 @@ public class ArticleService : IArticleService
         };
 
         await _notificationService.CreateAsync(notification);
+        await _context.SaveChangesAsync();
 
         await transaction.CommitAsync();
 
@@ -349,7 +365,8 @@ public class ArticleService : IArticleService
             Id = feedback.Id,
             ArticleId = feedback.ArticleId,
             Message = feedback.Message,
-            CreatedAt = feedback.CreatedAt
+            CreatedAt = feedback.CreatedAt,
+            IsClosed = feedback.IsClosed
         };
     }
 
@@ -364,8 +381,134 @@ public class ArticleService : IArticleService
                 Id = feedback.Id,
                 ArticleId = feedback.ArticleId,
                 Message = feedback.Message,
-                CreatedAt = feedback.CreatedAt
+                CreatedAt = feedback.CreatedAt,
+                IsClosed = feedback.IsClosed
             })
             .ToListAsync();
+    }
+
+    public async Task<List<FeedbackMessageDto>> GetConversationAsync(
+        int feedbackId,
+        string userId,
+        bool isAdmin)
+    {
+        var feedback = await _context.ArticleFeedbacks
+            .Include(f => f.Article)
+            .FirstOrDefaultAsync(f => f.Id == feedbackId);
+
+        if (feedback == null)
+            throw new InvalidOperationException("Feedback not found.");
+
+        if (!isAdmin && feedback.Article.UserId != userId)
+            throw new UnauthorizedAccessException();
+
+        return await _context.FeedbackMessages
+            .Where(m => m.FeedbackId == feedbackId)
+            .Include(m => m.Sender)
+            .OrderBy(m => m.CreatedAt)
+            .Select(m => new FeedbackMessageDto
+            {
+                Id = m.Id,
+                FeedbackId = m.FeedbackId,
+                SenderId = m.SenderId,
+                SenderName = m.Sender.FullName ?? m.Sender.UserName ?? "Unknown",
+                SenderRole = m.SenderRole,
+                Message = m.Message,
+                CreatedAt = m.CreatedAt
+            })
+            .ToListAsync();
+    }
+
+    public async Task<FeedbackMessageDto?> SendFeedbackMessageAsync(
+        int feedbackId,
+        string senderId,
+        bool isAdmin,
+        CreateArticleFeedbackDto request)
+    {
+        var feedback = await _context.ArticleFeedbacks
+            .Include(f => f.Article)
+            .FirstOrDefaultAsync(f => f.Id == feedbackId);
+
+        if (feedback == null)
+            return null;
+
+        if (!isAdmin && feedback.Article.UserId != senderId)
+            throw new UnauthorizedAccessException();
+
+        if (feedback.IsClosed)
+            throw new InvalidOperationException(
+                "This conversation has been closed.");
+
+        if (string.IsNullOrWhiteSpace(request.Message))
+            throw new ArgumentException("Message cannot be empty.");
+
+        var message = new FeedbackMessage
+        {
+            FeedbackId = feedbackId,
+            SenderId = senderId,
+            SenderRole = isAdmin ? "Admin" : "Writer",
+            Message = request.Message.Trim()
+        };
+
+        _context.FeedbackMessages.Add(message);
+
+        if (!isAdmin)
+        {
+            var adminIds = await (
+                from user in _context.Users
+                join userRole in _context.UserRoles
+                    on user.Id equals userRole.UserId
+                join role in _context.Roles
+                    on userRole.RoleId equals role.Id
+                where role.Name == "Admin"
+                select user.Id
+            ).Distinct().ToListAsync();
+
+            foreach (var adminId in adminIds)
+            {
+                _context.Notifications.Add(new Notification
+                {
+                    UserId = adminId,
+                    ArticleId = feedback.ArticleId,
+                    FeedbackId = feedbackId,
+                    Type = NotificationType.WriterReply,
+                    Message = $"The writer replied to feedback on \"{feedback.Article.Title}\"."
+                });
+            }
+        }
+
+        await _context.SaveChangesAsync();
+
+        var sender = await _context.Users
+            .FirstOrDefaultAsync(u => u.Id == senderId);
+
+        return new FeedbackMessageDto
+        {
+            Id = message.Id,
+            FeedbackId = message.FeedbackId,
+            SenderId = message.SenderId,
+            SenderName = sender?.FullName ?? sender?.UserName ?? "Unknown",
+            SenderRole = message.SenderRole,
+            Message = message.Message,
+            CreatedAt = message.CreatedAt
+        };
+    }
+
+    public async Task<bool> CloseFeedbackAsync(int feedbackId)
+    {
+        var feedback = await _context.ArticleFeedbacks
+            .FirstOrDefaultAsync(f => f.Id == feedbackId);
+
+        if (feedback == null)
+            return false;
+
+        if (feedback.IsClosed)
+            return true;
+
+        feedback.IsClosed = true;
+
+        await _context.SaveChangesAsync();
+
+        return true;
     }
 }

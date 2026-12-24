@@ -1,4 +1,4 @@
-export interface Article{
+export interface Article {
     id: number;
     title: string;
     content: string;
@@ -25,9 +25,10 @@ export interface ArticlePaginationResponse {
     articles: Article[];
 }
 
-export interface ArticleFeedback{
-    id:number;
+export interface ArticleFeedback {
+    id: number;
     articleId: number;
     message: string;
     createdAt: string;
+    isClosed: boolean;
 }

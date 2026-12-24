@@ -308,6 +308,9 @@ namespace NewspaperApi.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Message")
                         .IsRequired()
                         .HasColumnType("text");
@@ -319,6 +322,41 @@ namespace NewspaperApi.Migrations
                     b.HasIndex("ArticleId");
 
                     b.ToTable("ArticleFeedbacks");
+                });
+
+            modelBuilder.Entity("NewspaperApi.Models.FeedbackMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FeedbackId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SenderRole")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FeedbackId");
+
+                    b.HasIndex("SenderId");
+
+                    b.ToTable("FeedbackMessages");
                 });
 
             modelBuilder.Entity("NewspaperApi.Models.Notification", b =>
@@ -444,6 +482,25 @@ namespace NewspaperApi.Migrations
                     b.Navigation("Article");
                 });
 
+            modelBuilder.Entity("NewspaperApi.Models.FeedbackMessage", b =>
+                {
+                    b.HasOne("NewspaperApi.Models.ArticleFeedback", "Feedback")
+                        .WithMany("Messages")
+                        .HasForeignKey("FeedbackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NewspaperApi.Identity.ApplicationUser", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Feedback");
+
+                    b.Navigation("Sender");
+                });
+
             modelBuilder.Entity("NewspaperApi.Models.Notification", b =>
                 {
                     b.HasOne("NewspaperApi.Models.Article", "Article")
@@ -473,6 +530,11 @@ namespace NewspaperApi.Migrations
             modelBuilder.Entity("NewspaperApi.Models.Article", b =>
                 {
                     b.Navigation("Feedbacks");
+                });
+
+            modelBuilder.Entity("NewspaperApi.Models.ArticleFeedback", b =>
+                {
+                    b.Navigation("Messages");
                 });
 #pragma warning restore 612, 618
         }

@@ -5,5 +5,6 @@ public enum NotificationType
 {
     Feedback,
     Published,
-    Rejected
+    Rejected,
+    WriterReply
 }

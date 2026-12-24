@@ -34,4 +34,18 @@ public interface IArticleService
     int articleId, string adminUserId, CreateArticleFeedbackDto request
   );
   Task<List<ArticleFeedbackDto>> GetFeedbackAsync(int articleId);
+  Task<List<FeedbackMessageDto>> GetConversationAsync(
+    int feedbackId,
+    string userId,
+    bool isAdmin
+);
+
+  Task<FeedbackMessageDto?> SendFeedbackMessageAsync(
+      int feedbackId,
+      string senderId,
+      bool isAdmin,
+      CreateArticleFeedbackDto request
+  );
+
+  Task<bool> CloseFeedbackAsync(int feedbackId);
 }

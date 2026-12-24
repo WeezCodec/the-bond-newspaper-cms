@@ -7,6 +7,7 @@ import Link from "next/link";
 import { apiRequest } from "@/lib/api";
 import ArticleReader from "@/app/components/ArticleReader";
 import type { Article, ArticleFeedback } from "@/types/article";
+import FeedbackConversation from "@/app/components/FeedbackConversation";
 
 type ArticleAction = "publish" | "reject";
 
@@ -37,6 +38,7 @@ function ArticleReaderContent() {
   const [pendingAction, setPendingAction] =
     useState<ArticleAction | null>(null);
 
+  const [activeConversationId, setActiveConversationId] = useState<number | null>(null);
   const [feedback, setFeedback] = useState("");
   const [feedbackHistory, setFeedbackHistory] = useState<ArticleFeedback[]>([]);
   const [feedbackLoading, setFeedbackLoading] = useState(false);
@@ -132,7 +134,7 @@ function ArticleReaderContent() {
       setProcessing(true);
       setError("");
 
-      await apiRequest<ArticleFeedback>(
+      const createdFeedback = await apiRequest<ArticleFeedback>(
         `/api/articles/${article.id}/feedback`,
         {
           method: "POST",
@@ -143,6 +145,7 @@ function ArticleReaderContent() {
       );
 
       setFeedback("");
+      setActiveConversationId(createdFeedback.id);
       await loadFeedback(article.id);
     } catch (err) {
       setError(
@@ -154,6 +157,7 @@ function ArticleReaderContent() {
       setProcessing(false);
     }
   };
+
 
   if (loading) {
     return (
@@ -497,18 +501,40 @@ function ArticleReaderContent() {
                       key={item.id}
                       className="rounded-xl border border-[#DED9CF] bg-[#F5F3EE]/50 p-4"
                     >
-                      <p className="whitespace-pre-wrap break-words text-sm leading-6 text-[#263B52]">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#B58B45]">
+                          {item.isClosed ? "Closed conversation" : "Open conversation"}
+                        </span>
+
+                        <span className="text-xs text-[#697582]">
+                          {formatDate(item.createdAt)}
+                        </span>
+                      </div>
+
+                      <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-[#263B52]">
                         {item.message}
                       </p>
 
-                      <div className="mt-4 border-t border-[#DED9CF] pt-3">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#697582]">
-                          Sent on
-                        </p>
-                        <p className="mt-1 text-xs text-[#172536]">
-                          {formatDate(item.createdAt)}
-                        </p>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveConversationId(
+                            activeConversationId === item.id ? null : item.id,
+                          )
+                        }
+                        className="mt-4 text-xs font-semibold text-[#B58B45] hover:text-[#172536]"
+                      >
+                        {activeConversationId === item.id
+                          ? "Hide conversation ↑"
+                          : "Open conversation →"}
+                      </button>
+
+                      {activeConversationId === item.id && (
+                        <FeedbackConversation
+                          feedbackId={item.id}
+                          isAdmin={true}
+                        />
+                      )}
                     </article>
                   ))}
                 </div>
@@ -558,8 +584,8 @@ function ArticleReaderContent() {
                 onClick={() => executeArticleAction(pendingAction)}
                 disabled={processing}
                 className={`rounded-lg px-5 py-3 text-sm font-semibold text-white transition disabled:opacity-50 ${pendingAction === "reject"
-                    ? "bg-red-700 hover:bg-red-800"
-                    : "bg-[#172536] hover:bg-[#263B52]"
+                  ? "bg-red-700 hover:bg-red-800"
+                  : "bg-[#172536] hover:bg-[#263B52]"
                   }`}
               >
                 {processing ? "Processing..." : "Confirm decision"}

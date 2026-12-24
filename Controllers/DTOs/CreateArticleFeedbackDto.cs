@@ -8,4 +8,6 @@ public class CreateArticleFeedbackDto
     [MinLength(1)]
     [MaxLength(2000)]
     public required string Message { get; set; }
+
+    
 }

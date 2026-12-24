@@ -57,17 +57,14 @@ public class FileStorageService : IFileStorageService
         return fullPath;
     }
 
+
     public async Task<string> SaveImageAsync(IFormFile image)
     {
         if (image == null || image.Length == 0)
-        {
             throw new ArgumentException("No image was provided.");
-        }
 
         if (image.Length > MaxfileSize)
-        {
-            throw new ArgumentException("Image size must not exceed 5MB");
-        }
+            throw new ArgumentException("Image size must not exceed 5MB.");
 
         var extension = Path.GetExtension(image.FileName).ToLowerInvariant();
 
@@ -75,22 +72,26 @@ public class FileStorageService : IFileStorageService
         {
             [".jpg"] = "image/jpeg",
             [".jpeg"] = "image/jpeg",
+            [".jfif"] = "image/jpeg",
             [".png"] = "image/png",
-            [".webp"] = "image/webp",
-            [".jfif"] = "image/jpeg"
+            [".webp"] = "image/webp"
         };
 
         if (!allowedTypes.TryGetValue(extension, out var expectedType))
-            throw new ArgumentException("Only JPG and PNG images are allowed.");
+            throw new ArgumentException("Only JPG, JPEG, JFIF, PNG and WEBP images are allowed.");
 
         if (image.ContentType != expectedType)
-            throw new ArgumentException("Image content type does not match its extension");
+            throw new ArgumentException("Image content type does not match its extension.");
 
         byte[] signature = new byte[12];
 
         await using (var input = image.OpenReadStream())
         {
-            var bytesRead = await input.ReadAsync(signature.AsMemory(0, 8));
+            var bytesRead = await input.ReadAtLeastAsync(
+                signature.AsMemory(),
+                12,
+                throwOnEndOfStream: false
+            );
 
             bool isJpeg =
                 bytesRead >= 3 &&
@@ -99,26 +100,37 @@ public class FileStorageService : IFileStorageService
                 signature[2] == 0xFF;
 
             bool isPng =
-                bytesRead == 8 &&
-                signature.SequenceEqual(new byte[]
-                {
-                    0x89, 0x50, 0x4E, 0x47,
-                    0x0D, 0x0A, 0x1A, 0x0A
-                });
+                bytesRead >= 8 &&
+                signature[0] == 0x89 &&
+                signature[1] == 0x50 &&
+                signature[2] == 0x4E &&
+                signature[3] == 0x47 &&
+                signature[4] == 0x0D &&
+                signature[5] == 0x0A &&
+                signature[6] == 0x1A &&
+                signature[7] == 0x0A;
 
             bool isWebp =
                 bytesRead >= 12 &&
-                signature[0] == 0x52 && // R
-                signature[1] == 0x49 && // I
-                signature[2] == 0x46 && // F
-                signature[3] == 0x46 && // F
-                signature[8] == 0x57 && // W
-                signature[9] == 0x45 && // E
-                signature[10] == 0x42 && // B
-                signature[11] == 0x50;  // P    
+                signature[0] == 0x52 &&
+                signature[1] == 0x49 &&
+                signature[2] == 0x46 &&
+                signature[3] == 0x46 &&
+                signature[8] == 0x57 &&
+                signature[9] == 0x45 &&
+                signature[10] == 0x42 &&
+                signature[11] == 0x50;
 
-            if (!isJpeg && !isPng && !isWebp)
-                throw new ArgumentException("The uploaded file is not a valid JPG, PNG or WEBP image.");
+            bool isValidImage = expectedType switch
+            {
+                "image/jpeg" => isJpeg,
+                "image/png" => isPng,
+                "image/webp" => isWebp,
+                _ => false
+            };
+
+            if (!isValidImage)
+                throw new ArgumentException("The uploaded file is not a valid image matching its extension.");
         }
 
         var filename = $"{Guid.NewGuid()}{extension}";
@@ -151,6 +163,7 @@ public class FileStorageService : IFileStorageService
             filename
         ).Replace("\\", "/");
     }
+
 
 
 
